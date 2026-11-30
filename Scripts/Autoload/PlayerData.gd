@@ -27,12 +27,13 @@ const MAX_CURRENCY := 999_999_999
 const MAX_DELIVERED := 50
 ## Paid purchases that wait for the player's choice at the same time.
 const MAX_PENDING := 8
-## Battles a new player gets the NO RANDOM ADS perk for free (auto 2X gold, no random ads). 0 = no trial.
-const NO_ADS_TRIAL_BATTLES := 0
-## Soldier classes owned from the start. Every other class is unlocked by a chest.
+## Length of the NO RANDOM ADS free trial in battles (auto 2X gold, no random ads). The player starts it
+## from the shop (start_no_ads_trial), it never starts by itself.
+const NO_ADS_TRIAL_BATTLES := 3
+## Soldier classes owned from the start. The Medic comes from finishing the tutorial, every other class from a chest.
 const STARTER_TYPES := [
 	SoldierDB.Type.RIFLEMAN, SoldierDB.Type.MACHINE_GUNNER, SoldierDB.Type.SNIPER,
-	SoldierDB.Type.ROCKET, SoldierDB.Type.MEDIC,
+	SoldierDB.Type.ROCKET,
 ]
 ## Most unit classes the player can bring to a battle (the army always needs at least 1).
 const MAX_EQUIPPED := 5
@@ -59,8 +60,10 @@ var chest_ready_at: int = 0
 ## Shop ad gold chest: ads watched so far (0 .. ChestDB.SHOP_GOLD_ADS - 1) and the unix time it can be earned again (0 = ready).
 var gold_ads_watched: int = 0
 var gold_ads_ready_at: int = 0
-## Free-trial battles left of the NO RANDOM ADS perk (counts down once per battle until the product is bought).
-var no_ads_trial_left: int = NO_ADS_TRIAL_BATTLES
+## Free-trial battles left of the NO RANDOM ADS perk (0 until the player starts the trial; counts down once per battle).
+var no_ads_trial_left: int = 0
+## True once the player started the trial: it can be started only once.
+var no_ads_trial_used: bool = false
 ## Soldier classes the player owns: SoldierDB.Type -> true.
 var unlocked: Dictionary = {}
 ## Chests waiting on the home page, ChestDB.SLOTS entries; {} = empty slot (see ChestDB for the format).
@@ -99,7 +102,8 @@ func reset_to_defaults() -> void:
 	chest_ready_at = 0
 	gold_ads_watched = 0
 	gold_ads_ready_at = 0
-	no_ads_trial_left = NO_ADS_TRIAL_BATTLES
+	no_ads_trial_left = 0
+	no_ads_trial_used = false
 	unlocked.clear()
 	for t in STARTER_TYPES:
 		unlocked[t] = true
@@ -430,6 +434,21 @@ func has_no_ads() -> bool:
 	return has_purchase("remove_ads") or no_ads_trial_left > 0
 
 
+## True while the shop may still offer the free trial: not bought, never started.
+func can_try_no_ads_trial() -> bool:
+	return not has_purchase("remove_ads") and not no_ads_trial_used
+
+
+## Player pressed START TRIAL: gives NO_ADS_TRIAL_BATTLES battles of the perk. False (nothing changes) when it is not allowed.
+func start_no_ads_trial() -> bool:
+	if not can_try_no_ads_trial():
+		return false
+	no_ads_trial_used = true
+	no_ads_trial_left = NO_ADS_TRIAL_BATTLES
+	shop_changed.emit()
+	return true
+
+
 ## One battle played: uses up a trial battle unless the product is owned.
 func use_trial_battle() -> void:
 	if not has_purchase("remove_ads") and no_ads_trial_left > 0:
@@ -474,9 +493,9 @@ func should_start_tutorial() -> bool:
 	return not tutorial_done and highest_level == 0
 
 
-## Marks the tutorial finished (or skipped). With `reward` the first completion pays TutorialDB.REWARD_GOLD and
-## puts one already-unlocked wooden chest into the first free slot. Returns {"gold": int, "slot": int}
-## when the reward was paid (slot -1 = no free slot), {} otherwise. The reward is paid at most once.
+## Marks the tutorial finished (or skipped). With `reward` the first completion pays TutorialDB.REWARD_GOLD,
+## puts one already-unlocked wooden chest into the first free slot and unlocks + equips the Medic. Returns
+## {"gold": int, "slot": int, "unit": int} when the reward was paid (slot -1 = no free slot, unit -1 = Medic already owned), {} otherwise. The reward is paid at most once.
 func finish_tutorial(reward: bool) -> Dictionary:
 	if tutorial_done:
 		return {}
@@ -488,7 +507,10 @@ func finish_tutorial(reward: bool) -> Dictionary:
 	rng.randomize()
 	var chest := ChestDB.roll(ChestDB.Tier.WOOD, rng)
 	chest["ready_at"] = 0
-	return {"gold": TutorialDB.REWARD_GOLD, "slot": add_chest(chest)}
+	var slot := add_chest(chest)
+	var unit := SoldierDB.Type.MEDIC if unlock(SoldierDB.Type.MEDIC) else -1
+	equip(SoldierDB.Type.MEDIC)
+	return {"gold": TutorialDB.REWARD_GOLD, "slot": slot, "unit": unit}
 
 
 func unlocked_level() -> int:
@@ -525,6 +547,7 @@ func to_save() -> Dictionary:
 		"timers": {"chest_ready_at": chest_ready_at, "gold_ads_ready_at": gold_ads_ready_at},
 		"gold_ads_watched": gold_ads_watched,
 		"no_ads_trial_left": no_ads_trial_left,
+		"no_ads_trial_used": no_ads_trial_used,
 		"day_phase": day_phase,
 		"tutorial_done": tutorial_done,
 		"unlocked": _unlocked_ids(),
@@ -605,7 +628,8 @@ func apply_save(d: Dictionary) -> void:
 		gold_ads_ready_at = _read_int(timers.get("gold_ads_ready_at"), 0, now + ChestDB.SHOP_GOLD_COOLDOWN, 0)
 
 	gold_ads_watched = _read_int(d.get("gold_ads_watched"), 0, ChestDB.SHOP_GOLD_ADS - 1, 0)
-	no_ads_trial_left = _read_int(d.get("no_ads_trial_left"), 0, NO_ADS_TRIAL_BATTLES, NO_ADS_TRIAL_BATTLES)
+	no_ads_trial_left = _read_int(d.get("no_ads_trial_left"), 0, NO_ADS_TRIAL_BATTLES, 0)
+	no_ads_trial_used = (d.get("no_ads_trial_used") is bool and d["no_ads_trial_used"]) or no_ads_trial_left > 0
 
 	var saved_unlocked: Variant = d.get("unlocked")
 	if saved_unlocked is Array:

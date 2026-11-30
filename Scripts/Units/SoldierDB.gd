@@ -10,6 +10,9 @@ enum Type {
 	BLINDER, BLINDER_RARE, SHIELD_KNIGHT, SHIELD_KNIGHT_RARE,
 	# Added with the rank-ladder models. Append only: scene files store the enum int.
 	RIFLEMAN_SUPER_RARE, RIFLEMAN_LEGEND, MACHINE_GUNNER_SUPER_RARE, MACHINE_GUNNER_LEGEND, SNIPER_SUPER_RARE, SNIPER_LEGEND, ROCKET_SUPER_RARE, ROCKET_LEGEND, MEDIC_COMMON, MEDIC_LEGEND, MORTAR_SUPER_RARE, MORTAR_LEGEND, WEAKENER_SUPER_RARE, WEAKENER_LEGEND, DRUMMER_SUPER_RARE, DRUMMER_LEGEND, BLINDER_SUPER_RARE, BLINDER_LEGEND, SHIELD_KNIGHT_SUPER_RARE, SHIELD_KNIGHT_LEGEND,
+	# Daredevil (stunt bomber, rushes in and explodes) and Cleric (melee healer). Append only.
+	DAREDEVIL_COMMON, DAREDEVIL_RARE, DAREDEVIL_SUPER_RARE, DAREDEVIL_LEGEND,
+	CLERIC_COMMON, CLERIC_RARE, CLERIC_SUPER_RARE, CLERIC_LEGEND,
 }
 ## Rank (Common/Rare/...) and class (Deadeye/Assault/...) are ids defined by the
 ## RankDB / UnitClassDB resources (Resources/ranks, Resources/classes). Look and
@@ -61,6 +64,14 @@ const IDS := {
 	Type.BLINDER_LEGEND: "blinder_legend",
 	Type.SHIELD_KNIGHT_SUPER_RARE: "shield_knight_super_rare",
 	Type.SHIELD_KNIGHT_LEGEND: "shield_knight_legend",
+	Type.DAREDEVIL_COMMON: "daredevil_common",
+	Type.DAREDEVIL_RARE: "daredevil_rare",
+	Type.DAREDEVIL_SUPER_RARE: "daredevil_super_rare",
+	Type.DAREDEVIL_LEGEND: "daredevil_legend",
+	Type.CLERIC_COMMON: "cleric_common",
+	Type.CLERIC_RARE: "cleric_rare",
+	Type.CLERIC_SUPER_RARE: "cleric_super_rare",
+	Type.CLERIC_LEGEND: "cleric_legend",
 }
 
 ## Weighted pool used by "+N soldiers" gates.
@@ -104,6 +115,14 @@ const SPAWN_WEIGHTS := {
 	Type.BLINDER_LEGEND: 1,
 	Type.SHIELD_KNIGHT_SUPER_RARE: 2,
 	Type.SHIELD_KNIGHT_LEGEND: 1,
+	Type.DAREDEVIL_COMMON: 6,
+	Type.DAREDEVIL_RARE: 3,
+	Type.DAREDEVIL_SUPER_RARE: 2,
+	Type.DAREDEVIL_LEGEND: 1,
+	Type.CLERIC_COMMON: 6,
+	Type.CLERIC_RARE: 3,
+	Type.CLERIC_SUPER_RARE: 2,
+	Type.CLERIC_LEGEND: 1,
 }
 
 ## Classes kept in DATA (scenes, saves and tests still resolve them) but hidden from the game: never
@@ -382,6 +401,8 @@ const DATA := {
 		"heal": 0.0, "heal_interval": 0.0, "heal_range": 0.0,
 		"sfx": "shoot_rifle", "row": 1,
 		"proj": 8,
+		"suppress": 0.05, "suppress_cap": 0.40,
+		"passives": [{"name": "Suppressive Fire", "text": "Every hit slows the enemy's attack speed by 5%, up to 40%. Lasts 4 s and is refreshed by each hit."}],
 		"body": Color(0.95, 0.94, 0.9), "accent": Color(0.85, 0.65, 0.18),
 	},
 	Type.MACHINE_GUNNER_SUPER_RARE: {
@@ -406,6 +427,8 @@ const DATA := {
 		"heal": 0.0, "heal_interval": 0.0, "heal_range": 0.0,
 		"sfx": "shoot_mg", "row": 0,
 		"proj": 9,
+		"hot_barrel": true,
+		"passives": [{"name": "Hot Barrel", "text": "Every second of firing adds 100% fire rate and 5% damage resistance, up to 500% and 15%. Loses one stack per second after 3 s without a target."}],
 		"body": Color(0.12, 0.12, 0.15), "accent": Color(0.85, 0.65, 0.18),
 	},
 	Type.SNIPER_SUPER_RARE: {
@@ -430,6 +453,8 @@ const DATA := {
 		"heal": 0.0, "heal_interval": 0.0, "heal_range": 0.0,
 		"sfx": "shoot_sniper", "row": 3,
 		"proj": 10, "prefer": &"strongest",
+		"stealth": true, "mark": 0.05, "mark_cap": 0.50, "mark_boss": 0.10, "mark_boss_cap": 1.00,
+		"passives": [{"name": "Ghost in the Shadows", "text": "Enemies cannot target it while other soldiers live (area damage still hits it). Every hit makes the enemy take 5% more damage from all sources, up to 50% (mini bosses and bosses: 10% per hit, up to 100%). Lasts 6 s."}],
 		"body": Color(0.24, 0.34, 0.16), "accent": Color(0.85, 0.65, 0.18),
 	},
 	Type.ROCKET_SUPER_RARE: {
@@ -454,6 +479,8 @@ const DATA := {
 		"heal": 0.0, "heal_interval": 0.0, "heal_range": 0.0,
 		"sfx": "rocket_launch", "row": 2,
 		"proj": 11,
+		"volley": 3,
+		"passives": [{"name": "Use More Guns", "text": "Fires 3 rockets instead of 1. Every rocket deals full damage, so a shot deals 3x damage."}],
 		"body": Color(0.7, 0.08, 0.12), "accent": Color(0.85, 0.65, 0.18),
 	},
 	Type.MEDIC_COMMON: {
@@ -478,6 +505,8 @@ const DATA := {
 		"heal": 24.0, "heal_interval": 0.8, "heal_range": 10.0,
 		"sfx": "shoot_rifle", "row": 3,
 		"proj": 12,
+		"cleanse": 4.0,
+		"passives": [{"name": "Not on My Watch", "text": "Removes every debuff (Burn, Bleed, Poison, Weaken, Blind) from soldiers within 4 m."}],
 		"body": Color(0.96, 0.96, 0.96), "accent": Color(0.85, 0.65, 0.18),
 	},
 	Type.MORTAR_SUPER_RARE: {
@@ -502,6 +531,8 @@ const DATA := {
 		"heal": 0.0, "heal_interval": 0.0, "heal_range": 0.0,
 		"sfx": "rocket_launch", "row": 3,
 		"proj": 0, "prefer": &"cluster", "lob": true, "flight": 0.9,
+		"hit_blind": 0.40, "hit_blind_s": 2.0, "hit_burn": 0.25,
+		"passives": [{"name": "Shell Shock", "text": "Every shell hit blinds enemies (40% chance to miss for 2 s, half effect and duration on mini bosses and bosses) and sets them on Burn."}],
 		"body": Color(0.29, 0.32, 0.38), "accent": Color(0.85, 0.65, 0.18),
 	},
 	Type.WEAKENER_SUPER_RARE: {
@@ -526,6 +557,8 @@ const DATA := {
 		"heal": 0.0, "heal_interval": 0.0, "heal_range": 0.0,
 		"sfx": "shoot_rifle", "row": 2,
 		"proj": 13, "weaken": 0.6, "aura_range": 13.0,
+		"curse": 1.5, "curse_boss": 3.0, "poison_aura": true,
+		"passives": [{"name": "Rid of the Pestilence", "text": "Normal enemies in its aura take 150% more damage from all sources (300% more for mini bosses and bosses) and are Poisoned."}],
 		"body": Color(0.14, 0.09, 0.19), "accent": Color(0.85, 0.65, 0.18),
 	},
 	Type.DRUMMER_SUPER_RARE: {
@@ -550,6 +583,8 @@ const DATA := {
 		"heal": 0.0, "heal_interval": 0.0, "heal_range": 0.0,
 		"sfx": "shoot_rifle", "row": 2,
 		"proj": 15, "buff_dmg": 0.38, "buff_rate": 0.45, "aura_range": 10.5,
+		"hot_blood": true,
+		"passives": [{"name": "Hot Blood", "text": "Every enemy death gives all soldiers 5% damage and fire rate, up to 25%. Lasts 8 s and is refreshed by each kill."}],
 		"body": Color(0.56, 0.11, 0.14), "accent": Color(0.85, 0.65, 0.18),
 	},
 	Type.BLINDER_SUPER_RARE: {
@@ -574,6 +609,8 @@ const DATA := {
 		"heal": 0.0, "heal_interval": 0.0, "heal_range": 0.0,
 		"sfx": "shoot_rifle", "row": 2,
 		"proj": 14, "blind": 0.6, "aura_range": 13.0,
+		"dodge": 0.30, "dodge_range": 6.0,
+		"passives": [{"name": "Embracing Light", "text": "Every soldier within 6 m (itself included) gets a 30% chance to dodge enemy attacks."}],
 		"body": Color(0.95, 0.94, 0.9), "accent": Color(0.85, 0.65, 0.18),
 	},
 	Type.SHIELD_KNIGHT_SUPER_RARE: {
@@ -598,7 +635,114 @@ const DATA := {
 		"heal": 0.0, "heal_interval": 0.0, "heal_range": 0.0,
 		"sfx": "hit", "row": -1,
 		"proj": 0, "melee": true, "armor": 0.7, "taunt": 16.0, "cleave": 2.5, "radius": 0.6,
+		"guardian": true, "guard_extra": 0.25,
+		"passives": [{"name": "Brother in Arms", "text": "While alive it takes the damage aimed at every other soldier, area damage included (not traps). It takes 25% more from the damage it protects others from."}],
 		"body": Color(0.91, 0.72, 0.1), "accent": Color(0.85, 0.65, 0.18),
+	},
+	## Daredevil: glass cannon in the rearmost row. "rush" = sprint speed, "stealth" = untargetable while other
+	## kinds live, "range" = how far it spots enemies, "aoe" = blast radius, "damage" = blast damage,
+	## "attack_speed" = rushes per second. Each blast costs half of its current hp (never kills it).
+	Type.DAREDEVIL_COMMON: {
+		"scene": "res://Scene/Units/Soldiers/DaredevilCommon.tscn",
+		"model": "res://Assets/Units/daredevil_common.glb", "icon": "res://Assets/UI/class_daredevil.png",
+		"name": "Boom Rookie", "rank": &"common", "class": &"explosive",
+		"desc": "Thrill-seeking rookie. Hides in the back, sprints into the enemy and goes boom.",
+		"health": 50.0, "damage": 110.0, "attack_speed": 0.2, "follow_rate": 10.0, "range": 16.0,
+		"bullet_speed": 0.0, "pierce": 0, "aoe": 3.2, "spread": 0.0,
+		"heal": 0.0, "heal_interval": 0.0, "heal_range": 0.0,
+		"sfx": "explosion", "row": 4,
+		"proj": 0, "prefer": &"cluster", "rush": 18.0, "stealth": true, "radius": 0.3,
+		"body": Color(0.78, 0.90, 0.12), "accent": Color(0.12, 0.12, 0.15),
+	},
+	Type.DAREDEVIL_RARE: {
+		"scene": "res://Scene/Units/Soldiers/DaredevilRare.tscn",
+		"model": "res://Assets/Units/daredevil_rare.glb", "icon": "res://Assets/UI/class_daredevil_rare.png",
+		"name": "Stunt Bomber", "rank": &"rare", "class": &"explosive",
+		"desc": "Padded stunt suit and a bigger bomb. Bigger boom, softer landing.",
+		"health": 75.0, "damage": 170.0, "attack_speed": 0.2, "follow_rate": 10.0, "range": 17.0,
+		"bullet_speed": 0.0, "pierce": 0, "aoe": 3.6, "spread": 0.0,
+		"heal": 0.0, "heal_interval": 0.0, "heal_range": 0.0,
+		"sfx": "explosion", "row": 4,
+		"proj": 0, "prefer": &"cluster", "rush": 19.0, "stealth": true, "radius": 0.3,
+		"body": Color(0.78, 0.90, 0.12), "accent": Color(0.54, 0.25, 0.82),
+	},
+	Type.DAREDEVIL_SUPER_RARE: {
+		"scene": "res://Scene/Units/Soldiers/DaredevilSuperRare.tscn",
+		"model": "res://Assets/Units/daredevil_super_rare.glb", "icon": "res://Assets/UI/class_daredevil_super_rare.png",
+		"name": "Rocket Daredevil", "rank": &"super_rare", "class": &"explosive",
+		"desc": "Rocket boots, a faster rush and a huge blast. Still a glass cannon.",
+		"health": 105.0, "damage": 260.0, "attack_speed": 0.2, "follow_rate": 10.0, "range": 18.0,
+		"bullet_speed": 0.0, "pierce": 0, "aoe": 4.2, "spread": 0.0,
+		"heal": 0.0, "heal_interval": 0.0, "heal_range": 0.0,
+		"sfx": "explosion", "row": 4,
+		"proj": 0, "prefer": &"cluster", "rush": 20.0, "stealth": true, "radius": 0.3,
+		"body": Color(0.78, 0.90, 0.12), "accent": Color(0.18, 0.48, 1.00),
+	},
+	Type.DAREDEVIL_LEGEND: {
+		"scene": "res://Scene/Units/Soldiers/DaredevilLegend.tscn",
+		"model": "res://Assets/Units/daredevil_legend.glb", "icon": "res://Assets/UI/class_daredevil_legend.png",
+		"name": "Supernova Daredevil", "rank": &"legend", "class": &"explosive",
+		"desc": "Legendary stunt hero with a mega-bomb. The biggest bang in the army.",
+		"health": 140.0, "damage": 380.0, "attack_speed": 0.2, "follow_rate": 10.0, "range": 19.0,
+		"bullet_speed": 0.0, "pierce": 0, "aoe": 5.0, "spread": 0.0,
+		"heal": 0.0, "heal_interval": 0.0, "heal_range": 0.0,
+		"sfx": "explosion", "row": 4,
+		"proj": 0, "prefer": &"cluster", "rush": 21.0, "stealth": true, "radius": 0.3,
+		"nova": true,
+		"passives": [{"name": "Show Must Go On", "text": "When any soldier dies, all soldiers deal 50% more damage for 5 s and this unit deals 100% more for 10 s. When its HP rises back above 50% it can attack again at once."}],
+		"body": Color(0.78, 0.90, 0.12), "accent": Color(0.85, 0.65, 0.18),
+	},
+	## Cleric: melee mace fighter. "hit_heal" = share of the damage dealt that heals every soldier within
+	## "heal_range" (itself included). Its hp sits between the Shield Knight and every other class.
+	Type.CLERIC_COMMON: {
+		"scene": "res://Scene/Units/Soldiers/ClericCommon.tscn",
+		"model": "res://Assets/Units/cleric_common.glb", "icon": "res://Assets/UI/class_cleric.png",
+		"name": "Acolyte", "rank": &"common", "class": &"unique",
+		"desc": "Mace fighter. Every hit heals the soldiers around it.",
+		"health": 170.0, "damage": 16.0, "attack_speed": 1.3, "follow_rate": 10.0, "range": 2.6,
+		"bullet_speed": 0.0, "pierce": 0, "aoe": 0.0, "spread": 0.0,
+		"heal": 0.0, "heal_interval": 0.0, "heal_range": 5.0,
+		"sfx": "hit", "row": 0,
+		"proj": 0, "melee": true, "hit_heal": 0.5, "radius": 0.45,
+		"body": Color(0.85, 0.35, 0.55), "accent": Color(0.96, 0.91, 0.78),
+	},
+	Type.CLERIC_RARE: {
+		"scene": "res://Scene/Units/Soldiers/ClericRare.tscn",
+		"model": "res://Assets/Units/cleric_rare.glb", "icon": "res://Assets/UI/class_cleric_rare.png",
+		"name": "Battle Cleric", "rank": &"rare", "class": &"unique",
+		"desc": "Armored cleric with a flanged mace. Hits harder and heals a wider circle.",
+		"health": 260.0, "damage": 25.0, "attack_speed": 1.3, "follow_rate": 10.0, "range": 2.8,
+		"bullet_speed": 0.0, "pierce": 0, "aoe": 0.0, "spread": 0.0,
+		"heal": 0.0, "heal_interval": 0.0, "heal_range": 6.0,
+		"sfx": "hit", "row": 0,
+		"proj": 0, "melee": true, "hit_heal": 0.5, "radius": 0.45,
+		"body": Color(0.85, 0.35, 0.55), "accent": Color(0.54, 0.25, 0.82),
+	},
+	Type.CLERIC_SUPER_RARE: {
+		"scene": "res://Scene/Units/Soldiers/ClericSuperRare.tscn",
+		"model": "res://Assets/Units/cleric_super_rare.glb", "icon": "res://Assets/UI/class_cleric_super_rare.png",
+		"name": "Dawn Priest", "rank": &"super_rare", "class": &"unique",
+		"desc": "Regal priest with a glowing sun mace. Every blow mends the army.",
+		"health": 380.0, "damage": 40.0, "attack_speed": 1.35, "follow_rate": 10.0, "range": 3.0,
+		"bullet_speed": 0.0, "pierce": 0, "aoe": 0.0, "spread": 0.0,
+		"heal": 0.0, "heal_interval": 0.0, "heal_range": 7.0,
+		"sfx": "hit", "row": 0,
+		"proj": 0, "melee": true, "hit_heal": 0.5, "radius": 0.5,
+		"body": Color(0.85, 0.35, 0.55), "accent": Color(0.18, 0.48, 1.00),
+	},
+	Type.CLERIC_LEGEND: {
+		"scene": "res://Scene/Units/Soldiers/ClericLegend.tscn",
+		"model": "res://Assets/Units/cleric_legend.glb", "icon": "res://Assets/UI/class_cleric_legend.png",
+		"name": "Grand Cleric", "rank": &"legend", "class": &"unique",
+		"desc": "Legendary healer-bruiser. Every blow bathes the army in light.",
+		"health": 520.0, "damage": 54.0, "attack_speed": 1.4, "follow_rate": 10.0, "range": 3.2,
+		"bullet_speed": 0.0, "pierce": 0, "aoe": 0.0, "spread": 0.0,
+		"heal": 0.0, "heal_interval": 0.0, "heal_range": 8.0,
+		"sfx": "hit", "row": 0,
+		"proj": 0, "melee": true, "hit_heal": 0.5, "radius": 0.5,
+		"reflect": 0.30, "team_reflect": 0.20, "reflect_heal": 0.5,
+		"passives": [{"name": "Karma Strikes Back", "text": "All soldiers reflect 20% of the damage they take back to the attacker. This unit reflects 30% and heals itself for half of what it reflects."}],
+		"body": Color(0.85, 0.35, 0.55), "accent": Color(0.85, 0.65, 0.18),
 	},
 }
 
@@ -629,12 +773,51 @@ static func ability_text(type: int) -> String:
 	if d.has("blind"):
 		parts.append("Enemies within %dm miss %d%% of their attacks (bosses: half effect and duration)" % [int(d["aura_range"]), roundi(float(d["blind"]) * 100.0)])
 	if d.has("melee"):
-		parts.append("Melee only, takes %d%% less damage" % roundi(float(d.get("armor", 0.0)) * 100.0))
+		var armor_pct := roundi(float(d.get("armor", 0.0)) * 100.0)
+		parts.append("Melee only, takes %d%% less damage" % armor_pct if armor_pct > 0 else "Melee only")
+	if d.has("hit_heal"):
+		parts.append("Each hit heals soldiers within %dm for %d%% of the damage dealt" % [int(d["heal_range"]), roundi(float(d["hit_heal"]) * 100.0)])
+	if d.has("rush"):
+		parts.append("Hides in the back: enemies cannot target it while other soldiers live. Rushes enemies within %dm, %.1fm blast, loses half its current HP" % [int(d["range"]), float(d["aoe"])])
 	if d.has("taunt"):
 		parts.append("Taunt: enemies within %dm attack this unit" % int(d["taunt"]))
 	if d.has("cleave"):
 		parts.append("Cleave hits nearby enemies")
 	return "\n".join(parts)
+
+
+## Named passives of a soldier (legends): Array of {"name", "text"}. Empty for everyone else.
+static func passives_of(type: int) -> Array:
+	return (DATA[type] as Dictionary).get("passives", [])
+
+
+## Everything the detail popup shows as passive info, as BBCode: the class ability first (unnamed),
+## then every named passive. Burn / Bleed / Poison become tappable links ([url=burn] ...) that open a short explanation.
+static func passive_bbcode(type: int) -> String:
+	var lines: Array[String] = []
+	var base := ability_text(type)
+	if base != "":
+		for part in base.split("\n"):
+			lines.append("[b]PASSIVE:[/b] " + part)
+	for p: Dictionary in passives_of(type):
+		lines.append("[b]PASSIVE: %s[/b] \u2013 %s" % [str(p["name"]).to_upper(), p["text"]])
+	return _link_statuses("\n".join(lines))
+
+
+static func _link_statuses(text: String) -> String:
+	var rx := RegEx.new()
+	rx.compile("(?i)\\b(burn|bleed|poison)(ed)?\\b")
+	var out := ""
+	var last := 0
+	for m in rx.search_all(text):
+		var kind := StatusSet.kind_from_name(m.get_string(1))
+		if kind < 0:
+			continue
+		out += text.substr(last, m.get_start() - last)
+		var col := StatusSet.COLORS[kind].to_html(false)
+		out += "[url=%s][color=#%s][u]%s[/u][/color][/url]" % [StatusSet.NAMES[kind].to_lower(), col, m.get_string()]
+		last = m.get_end()
+	return out + text.substr(last)
 
 
 ## ---- Upgrade economy (starting balance, all values tunable) ----------------

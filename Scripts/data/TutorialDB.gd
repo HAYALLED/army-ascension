@@ -56,6 +56,7 @@ const TITLE_DONE := "TRAINING COMPLETE"
 const BUTTON_BASE := "TO BASE"
 const RESULT_REWARD := "Reward\n+%d gold"
 const RESULT_CHEST := "\nWooden Chest  (ready, tap it on Home)"
+const RESULT_MEDIC := "\nNew soldier  Medic"
 const RESULT_REPLAY := "Replay finished.\nNo reward this time."
 
 ## Step table. hold = the army stops until the step is done. hint = what the overlay / world shows:

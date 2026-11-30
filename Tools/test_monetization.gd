@@ -232,7 +232,8 @@ func _test_no_ads_perk() -> void:
 	AdService.provider = ads
 	Game.battles_since_ad = 0
 	Game.interstitial_due = false
-	_check("5x1 new profile starts with a %d battle trial" % PlayerData.NO_ADS_TRIAL_BATTLES, PlayerData.no_ads_trial_left == 3 and PlayerData.has_no_ads())
+	_check("5x1 new profile has no trial until the player starts it", PlayerData.no_ads_trial_left == 0 and not PlayerData.has_no_ads() and PlayerData.can_try_no_ads_trial())
+	_check("5x1b start gives %d battles, only once" % PlayerData.NO_ADS_TRIAL_BATTLES, PlayerData.start_no_ads_trial() and PlayerData.no_ads_trial_left == 3 and PlayerData.has_no_ads() and not PlayerData.start_no_ads_trial())
 	Game.gold = 100
 	Game.state = Game.State.PLAYING
 	Game.end_battle(true)
@@ -274,12 +275,16 @@ func _test_no_ads_perk() -> void:
 	Game.sim_mode = true
 	_reset()
 	Game.sim_mode = true
+	PlayerData.start_no_ads_trial()
 	Game.gold = 100
 	Game.end_battle(true)
 	_check("5x12 --sim: no auto 2X and no trial use", not Game.auto_doubled and PlayerData.no_ads_trial_left == 3 and Game.credited_gold == 100)
 	Game.sim_mode = false
 	PlayerData.apply_save({"no_ads_trial_left": 99})
-	_check("5x13 save: trial counter is clamped, missing key means full trial", PlayerData.no_ads_trial_left == 3)
+	_check("5x13 save: trial counter is clamped, missing key means no trial", PlayerData.no_ads_trial_left == 3 and PlayerData.no_ads_trial_used)
+	PlayerData.apply_save({})
+	_check("5x13b save: old save without the key can still start the trial", PlayerData.no_ads_trial_left == 0 and PlayerData.can_try_no_ads_trial())
+	PlayerData.start_no_ads_trial()
 	PlayerData.no_ads_trial_left = 1
 	var saved_data := JSON.parse_string(JSON.stringify(PlayerData.to_save())) as Dictionary
 	PlayerData.apply_save(saved_data)

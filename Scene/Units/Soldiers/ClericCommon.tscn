@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://chhki2ecsw8ew"]
+
+[ext_resource type="PackedScene" path="res://Scene/Units/Soldier.tscn" id="1_base"]
+[ext_resource type="PackedScene" uid="uid://3lltx3p6cfc2" path="res://Assets/Units/cleric_common.glb" id="2_model"]
+
+[node name="ClericCommon" unique_id=2011685744 instance=ExtResource("1_base")]
+type = 44
+
+[node name="Model" parent="Body/ModelSlot" index="0" unique_id=1971183989 instance=ExtResource("2_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)

@@ -40,12 +40,13 @@ func _think(delta: float) -> void:
 func _explode() -> void:
 	dead = true
 	Game.enemies.erase(self)
+	Game.passives.on_enemy_died()
 	for s: Soldier in Game.soldiers.duplicate():
 		var dx := s.position.x - position.x
 		var dz := s.position.z - position.z
 		var r := BLAST_RADIUS + s.radius
 		if dx * dx + dz * dz <= r * r:
-			s.take_damage(damage * dmg_mult())
+			s.take_damage(damage * dmg_mult(), self)
 	Game.fx.explosion(position, BLAST_RADIUS)
 	AudioManager.play("explosion")
 	Game.camera_rig.shake(0.15)

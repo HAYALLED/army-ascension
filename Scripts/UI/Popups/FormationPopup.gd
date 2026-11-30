@@ -16,6 +16,7 @@ const TILE := preload("res://Scene/UI/Components/FormationTile.tscn")
 @onready var _hint: Label = %HintLabel
 @onready var _close: Button = %CloseButton
 @onready var _done: Button = %DoneButton
+@onready var _filter: UnitFilterBar = %FilterBar
 
 var _default_hint := ""
 var _tiles: Dictionary = {}
@@ -31,13 +32,9 @@ func _ready() -> void:
 		var tile := _make_tile(t, true)
 		_tiles[t] = tile
 		_grid.add_child(tile)
-	var filter := UnitFilterBar.new()
-	filter.changed.connect(func() -> void:
+	_filter.changed.connect(func() -> void:
 		for t: int in _tiles:
-			(_tiles[t] as FormationTile).visible = filter.matches(t))
-	var scroll := _grid.get_parent()
-	scroll.get_parent().add_child(filter)
-	scroll.get_parent().move_child(filter, scroll.get_index())
+			(_tiles[t] as FormationTile).visible = _filter.matches(t))
 	PlayerData.equipped_changed.connect(_refresh_slots)
 	_refresh_slots()
 

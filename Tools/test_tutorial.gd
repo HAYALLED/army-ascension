@@ -46,6 +46,7 @@ func _test_data() -> void:
 	_check("1b first completion pays %d gold" % TutorialDB.REWARD_GOLD, int(reward.get("gold", 0)) == TutorialDB.REWARD_GOLD and PlayerData.gold == gold_before + TutorialDB.REWARD_GOLD)
 	_check("1c reward chest sits in slot 0, already unlocked", int(reward.get("slot", -1)) == 0 and not PlayerData.chest_slots[0].is_empty() and PlayerData.chest_left(0) == 0)
 	_check("1d tutorial is done, never starts again", PlayerData.tutorial_done and not PlayerData.should_start_tutorial())
+	_check("1e0 reward unlocks and equips the Medic; a fresh profile starts without it", int(reward.get("unit", -1)) == SoldierDB.Type.MEDIC and PlayerData.owns(SoldierDB.Type.MEDIC) and PlayerData.is_equipped(SoldierDB.Type.MEDIC) and not PlayerData.STARTER_TYPES.has(SoldierDB.Type.MEDIC))
 	var again := PlayerData.finish_tutorial(true)
 	_check("1e the reward is paid only once", again.is_empty() and PlayerData.gold == gold_before + TutorialDB.REWARD_GOLD)
 	var saved := PlayerData.to_save()

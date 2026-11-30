@@ -44,8 +44,7 @@ func _heal_pulse() -> void:
 		var dz := e.position.z - position.z
 		if dx * dx + dz * dz > HEAL_RANGE * HEAL_RANGE:
 			continue
-		e.hp = minf(e.max_hp, e.hp + e.max_hp * HEAL_FRACTION)
-		e._update_bar()
+		e.heal(e.max_hp * HEAL_FRACTION)
 		Game.fx.heal_spark(e.position)
 		healed = true
 	if healed:

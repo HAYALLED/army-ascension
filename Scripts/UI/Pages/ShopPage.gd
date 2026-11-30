@@ -54,16 +54,18 @@ func _refresh_wood_chest() -> void:
 		_wood_card.set_button("WATCH", false)
 
 
-## WATCH while the ad gold chest can be earned (the card text shows the ads watched), otherwise the time left of its 1 week cooldown.
+## WATCH while the ad gold chest can be earned (the check boxes show the ads watched), otherwise the time left of its 1 week cooldown (all boxes checked).
 func _refresh_gold_ads_chest() -> void:
 	if _gold_ads_card == null:
 		return
 	var left := PlayerData.gold_ads_seconds_left()
 	if left > 0:
 		_gold_ads_card.set_description("Watch %d videos to get a gold chest.\nCome back after the cooldown." % ChestDB.SHOP_GOLD_ADS)
+		_gold_ads_card.set_progress(ChestDB.SHOP_GOLD_ADS, ChestDB.SHOP_GOLD_ADS)
 		_gold_ads_card.set_button(_format_wait(left), true)
 	else:
-		_gold_ads_card.set_description("Watch %d videos to get a gold chest.\nWatched: %d / %d" % [ChestDB.SHOP_GOLD_ADS, PlayerData.gold_ads_watched, ChestDB.SHOP_GOLD_ADS])
+		_gold_ads_card.set_description("Watch %d videos to get a gold chest." % ChestDB.SHOP_GOLD_ADS)
+		_gold_ads_card.set_progress(PlayerData.gold_ads_watched, ChestDB.SHOP_GOLD_ADS)
 		_gold_ads_card.set_button("WATCH", false)
 
 
@@ -85,10 +87,11 @@ func _refresh() -> void:
 			card.set_button("OWNED", true)
 		elif ProductDB.has(id) and not ProductDB.is_available(id):
 			card.set_button("SOON", true)
+		elif id == "remove_ads" and PlayerData.can_try_no_ads_trial():
+			card.set_button("TRY TRIAL", false)
 		elif ProductDB.has(id):
 			var price := PurchaseManager.price_of(id)
-			if price != "":
-				card.set_button(price, false)
+			card.set_button(price if price != "" else card.price_text, false)
 	_refresh_wood_chest()
 	_refresh_gold_ads_chest()
 	if _ads_card != null:
@@ -134,6 +137,15 @@ func _on_buy(id: String) -> void:
 	if id == "wood_chest":
 		await _watch_for_wood_chest()
 		return
+	if id == "remove_ads" and PlayerData.can_try_no_ads_trial():
+		var price := PurchaseManager.price_of(id)
+		var choice := await TrialPopup.ask(_host(), PlayerData.NO_ADS_TRIAL_BATTLES, price if price != "" else _ads_card.price_text)
+		if choice == "trial":
+			PlayerData.start_no_ads_trial()
+			SaveManager.save_now()
+			toast_requested.emit("Trial started: %d battles" % PlayerData.NO_ADS_TRIAL_BATTLES)
+		if choice != "buy":
+			return
 	var product := ProductDB.get_product(id)
 	if product.is_empty():
 		toast_requested.emit("Unknown product")

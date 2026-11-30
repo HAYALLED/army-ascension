@@ -88,6 +88,8 @@ var player_bullets: ProjectilePool = null
 var enemy_bullets: ProjectilePool = null
 var fx: Fx = null
 var camera_rig: CameraRig = null
+## Army-wide legend passive state (Hot Blood, Show Must Go On, Paladin redirect, team reflect).
+var passives := PassiveState.new()
 
 
 func reset_run() -> void:
@@ -106,6 +108,7 @@ func reset_run() -> void:
 	revive_used = false
 	damage_buff = 1.0
 	rate_buff = 1.0
+	passives.reset()
 	enemies.clear()
 	soldiers.clear()
 	walls.clear()

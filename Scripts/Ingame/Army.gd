@@ -129,6 +129,7 @@ func add_soldier(type: int, level: int = 1, pop: bool = false) -> Soldier:
 	s.position = position + Vector3(randf_range(-1.0, 1.0), 0.0, randf_range(0.0, 2.0))
 	units.add_child(s)
 	Game.soldiers.append(s)
+	Game.passives.refresh_roster()
 	Game.peak_soldiers = maxi(Game.peak_soldiers, Game.soldiers.size())
 	if pop:
 		AudioManager.play("soldier_spawn")
@@ -159,7 +160,7 @@ func remove_soldiers(count: int) -> void:
 	list.sort_custom(func(a: Soldier, b: Soldier) -> bool: return a.slot.z > b.slot.z)
 	for i in mini(count, list.size()):
 		var s: Soldier = list[i]
-		s.take_damage(99999.0)
+		s.take_damage(99999.0, null, true)
 
 
 ## Ad revive: wipes the regular enemies around the army (bosses stay) and brings soldiers back.

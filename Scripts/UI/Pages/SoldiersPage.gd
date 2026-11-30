@@ -7,18 +7,15 @@ signal soldier_selected(type: int)
 const CARD := preload("res://Scene/UI/Components/SoldierCard.tscn")
 
 @onready var _grid: GridContainer = %Grid
+@onready var _filter: UnitFilterBar = %FilterBar
 
 var _cards: Dictionary = {}
 
 
 func _ready() -> void:
-	var filter := UnitFilterBar.new()
-	filter.changed.connect(func() -> void:
+	_filter.changed.connect(func() -> void:
 		for t: int in _cards:
-			(_cards[t] as SoldierCard).visible = filter.matches(t))
-	var content := _grid.get_node("../../..")
-	content.add_child(filter)
-	content.move_child(filter, 1)  # between the header and the scroll list
+			(_cards[t] as SoldierCard).visible = _filter.matches(t))
 	var types: Array = SoldierDB.listed_types()
 	types.sort_custom(_before)
 	for type in types:

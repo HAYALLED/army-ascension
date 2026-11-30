@@ -587,7 +587,7 @@ func _think(delta: float) -> void:
 		Phase.WALK:
 			if dist > hold:
 				position += face * speed * delta
-			_timer -= delta
+			_timer -= delta * atk_rate_mult()   # Suppressive Fire slows the time between patterns
 			if _timer <= 0.0:
 				_start_pattern(army)
 		Phase.WINDUP:
@@ -596,7 +596,7 @@ func _think(delta: float) -> void:
 		Phase.RECOVER:
 			if dist > hold:
 				position += face * speed * delta
-			_timer -= delta
+			_timer -= delta * atk_rate_mult()
 			if _timer <= 0.0:
 				_state = Phase.WALK
 				_timer = 0.2
@@ -696,7 +696,7 @@ func _fire_fan(face: Vector3) -> void:
 	for i in shots:
 		var t := 0.5 if shots < 2 else float(i) / float(shots - 1)
 		var ang := lerpf(-arc, arc, t)
-		Game.enemy_bullets.fire(from, dir.rotated(Vector3.UP, ang), 15.0, dmg, 45.0, 0, 0.0, ProjectilePool.KIND_BOSS, 0.3)
+		Game.enemy_bullets.fire(from, dir.rotated(Vector3.UP, ang), 15.0, dmg, 45.0, 0, 0.0, ProjectilePool.KIND_BOSS, 0.3, self)
 	AudioManager.play("boss_shoot")
 	Game.camera_rig.shake(0.12)
 
@@ -708,7 +708,7 @@ func _do_blast(center: Vector3, blast_radius: float, base_damage: float) -> void
 		var dz := s.position.z - center.z
 		var r := blast_radius + s.radius
 		if dx * dx + dz * dz <= r * r:
-			s.take_damage(base_damage * Game.difficulty_scale())
+			s.take_damage(base_damage * Game.difficulty_scale(), self)
 	Game.fx.explosion(center, blast_radius)
 
 
@@ -795,6 +795,7 @@ func _die() -> void:
 		return
 	dead = true
 	Game.enemies.erase(self)
+	Game.passives.on_enemy_died()
 	_hide_telegraph()
 	_set_overlay(null)
 	_grant_rewards()

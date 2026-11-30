@@ -140,6 +140,8 @@ func _tutorial_result_text() -> String:
 	var text := TutorialDB.RESULT_REWARD % int(reward["gold"])
 	if int(reward["slot"]) >= 0:
 		text += TutorialDB.RESULT_CHEST
+	if int(reward.get("unit", -1)) >= 0:
+		text += TutorialDB.RESULT_MEDIC
 	return text
 
 

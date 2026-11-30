@@ -112,6 +112,7 @@ func _process(delta: float) -> void:
 	if Game.state != Game.State.PLAYING:
 		return
 	Game.elapsed += delta
+	Game.passives.tick(delta)
 	while _next_wave < _waves.size() and army.position.z <= (_waves[_next_wave] as WaveTrigger).position.z:
 		_spawn_wave(_next_wave + 1, _waves[_next_wave])
 		_next_wave += 1
@@ -158,7 +159,7 @@ func _check_walls() -> void:
 				continue
 			if absf(s.position.z - wz) < 0.9 and absf(s.position.x - float(w["x"])) <= float(w["hw"]) + 0.25:
 				hits[s.uid] = true
-				s.take_damage(float(w["damage"]))
+				s.take_damage(float(w["damage"]), null, true)   # traps: no dodge, redirect or reflect
 				Game.fx.hit(Vector3(s.position.x, 0.6, s.position.z), Color(1.0, 0.3, 0.2))
 				Game.camera_rig.shake(0.08)
 

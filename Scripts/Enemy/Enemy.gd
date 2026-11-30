@@ -60,6 +60,17 @@ var _weak_frac: float = 0.0
 var _blind_t: float = 0.0
 var _blind_chance: float = 0.0
 var _miss_pop_t: float = 0.0
+## Burn / Bleed / Poison stacks (see StatusSet). Soldiers' legend passives apply them.
+var status := StatusSet.new()
+## Ghost mark (Ghillie Phantom): extra damage taken from everything. Seconds left / share.
+var _mark_t: float = 0.0
+var _mark_frac: float = 0.0
+## Curse (Hexlord Archdoctor aura): extra damage taken from everything. Seconds left / share.
+var _curse_t: float = 0.0
+var _curse_frac: float = 0.0
+## Suppressive Fire (Golden Marshal): attacks come slower. Seconds left / share of the attack rate lost.
+var _slow_t: float = 0.0
+var _slow_frac: float = 0.0
 
 
 const MINION_MIN := 8
@@ -68,6 +79,9 @@ const MINION_MAX := 20
 const MAX_ALIVE := 70
 ## A blinded enemy's shot is turned this far (radians) away from its target.
 const MISS_ANGLE := 0.4
+## Ghost mark lasts this long (refreshed by every hit); Suppressive Fire likewise.
+const MARK_SECONDS := 6.0
+const SLOW_SECONDS := 4.0
 
 
 ## Boss / mini boss reinforcement wave: min_count..max_count enemies, every kind random.
@@ -119,6 +133,7 @@ func _ready() -> void:
 	_meshes = Models.collect_meshes(_model)
 	_anim = Models.find_anim_player(_model)
 	_bar_w = clampf(0.4 * _bar_h, 0.7, 1.8)
+	status.attach(self, _bar_h + 0.75)
 	Game.enemies.append(self)
 	_post_ready()
 
@@ -173,11 +188,17 @@ func _process(delta: float) -> void:
 	_weak_t = maxf(_weak_t - delta, 0.0)
 	_blind_t = maxf(_blind_t - delta, 0.0)
 	_miss_pop_t = maxf(_miss_pop_t - delta, 0.0)
+	_tick_passive_debuffs(delta)
+	var dot := status.tick(delta, max_hp, StatusSet.BOSS_DOT_MULT if is_boss() else 1.0)
+	if dot > 0.0:
+		take_dot(dot)
+		if dead:
+			return
 	_think(delta)
 
 
 func _think(delta: float) -> void:
-	_atk_t -= delta
+	_atk_t -= delta * atk_rate_mult()
 	_retarget_t -= delta
 	if _retarget_t <= 0.0 or not is_instance_valid(target) or target.dead:
 		_retarget_t = 0.25 + randf() * 0.15
@@ -221,12 +242,15 @@ func _animate(delta: float, face: Vector3, moving: bool) -> void:
 
 
 ## Nearest soldier, except that a taunting soldier (Shield Knight) within its taunt radius wins.
+## Hidden soldiers (Daredevil, see Soldier.is_untargetable) are never picked.
 func _find_target() -> void:
 	var best: Soldier = null
 	var best_d := INF
 	var taunter: Soldier = null
 	var taunt_d := INF
 	for s in Game.soldiers:
+		if s.is_untargetable():
+			continue
 		var dx := s.position.x - position.x
 		var dz := s.position.z - position.z
 		var d2 := dx * dx + dz * dz
@@ -293,20 +317,22 @@ func _attack(face: Vector3) -> void:
 	var dmg := damage * dmg_mult()
 	if ranged:
 		var from := position + Vector3(0, 1.0, 0) + face * 0.6
-		Game.enemy_bullets.fire(from, miss_dir(face, missed), proj_speed, dmg, attack_range + 4.0, 0, 0.0, proj_kind)
+		Game.enemy_bullets.fire(from, miss_dir(face, missed), proj_speed, dmg, attack_range + 4.0, 0, 0.0, proj_kind, 0.18, self)
 		AudioManager.play("shoot_enemy")
 	else:
 		_lunge = 1.0
 		if _anim != null:
 			Models.play(_anim, "attack")
 		if not missed:
-			target.take_damage(dmg)
+			target.take_damage(dmg, self)
 
 
-func take_damage(amount: float, hit_pos: Vector3 = Vector3.ZERO) -> void:
+## `source` = the Soldier that dealt it (null for reflect, traps, system kills): its on-hit passives trigger.
+## Returns the damage that went through (after vulnerability and armor).
+func take_damage(amount: float, hit_pos: Vector3 = Vector3.ZERO, source: Object = null) -> float:
 	if dead:
-		return
-	var dmg := amount * (1.0 - armor)
+		return 0.0
+	var dmg := amount * vuln_mult() * (1.0 - armor)
 	hp -= dmg
 	_dmg_accum += dmg
 	_flash_t = 0.07
@@ -318,6 +344,96 @@ func take_damage(amount: float, hit_pos: Vector3 = Vector3.ZERO) -> void:
 	_on_damaged()
 	if hp <= 0.0:
 		_die()
+	elif source is Soldier:
+		(source as Soldier).on_hit_enemy(self, dmg)
+	return dmg
+
+
+## Burn / Bleed / Poison tick: ignores armor, still takes extra damage from marks and curses. No hit spark or sound.
+func take_dot(amount: float) -> void:
+	if dead or amount <= 0.0:
+		return
+	var dmg := amount * vuln_mult()
+	hp -= dmg
+	_dmg_accum += dmg
+	_update_bar()
+	_on_damaged()
+	if hp <= 0.0:
+		_die()
+
+
+## Healing (Field Medic). Poison cuts it.
+func heal(amount: float) -> void:
+	if dead:
+		return
+	hp = minf(max_hp, hp + amount * status.heal_mult())
+	_update_bar()
+
+
+func is_boss() -> bool:
+	return EnemyDB.is_boss_kind(kind)
+
+
+## Adds one Burn / Bleed / Poison stack (StatusSet.Kind). `power`: see StatusSet.
+func apply_status(status_kind: int, power: float) -> void:
+	if dead:
+		return
+	status.add(status_kind, power)
+
+
+## Ghost mark: +`step` damage taken from all sources per call, up to `cap`. Refreshes the timer.
+func add_mark(step: float, cap: float) -> void:
+	if dead:
+		return
+	_mark_frac = minf(_mark_frac + step if _mark_t > 0.0 else step, cap)
+	_mark_t = MARK_SECONDS
+
+
+## Hexlord curse: this enemy takes `frac` (`boss_frac` for mini bosses / bosses) more damage from all sources for `seconds`.
+func apply_curse(frac: float, boss_frac: float, seconds: float) -> void:
+	if dead:
+		return
+	var f := boss_frac if is_boss() else frac
+	_curse_frac = maxf(_curse_frac, f) if _curse_t > 0.0 else f
+	_curse_t = maxf(_curse_t, seconds)
+
+
+## Suppressive Fire: attacks come `step` slower per call, up to `cap`. Refreshes the timer.
+func add_slow(step: float, cap: float) -> void:
+	if dead:
+		return
+	_slow_frac = minf(_slow_frac + step if _slow_t > 0.0 else step, cap)
+	_slow_t = SLOW_SECONDS
+
+
+## Everything that makes this enemy take more damage: Hexlord curse x Ghost mark.
+func vuln_mult() -> float:
+	var m := 1.0
+	if _curse_t > 0.0:
+		m *= 1.0 + _curse_frac
+	if _mark_t > 0.0:
+		m *= 1.0 + _mark_frac
+	return m
+
+
+## Speed of its attack timers: 1.0, less under Suppressive Fire. Divide / multiply every attack cooldown tick with it.
+func atk_rate_mult() -> float:
+	return 1.0 - _slow_frac if _slow_t > 0.0 else 1.0
+
+
+func _tick_passive_debuffs(delta: float) -> void:
+	if _mark_t > 0.0:
+		_mark_t -= delta
+		if _mark_t <= 0.0:
+			_mark_frac = 0.0
+	if _curse_t > 0.0:
+		_curse_t -= delta
+		if _curse_t <= 0.0:
+			_curse_frac = 0.0
+	if _slow_t > 0.0:
+		_slow_t -= delta
+		if _slow_t <= 0.0:
+			_slow_frac = 0.0
 
 
 func _on_damaged() -> void:
@@ -373,6 +489,7 @@ func _die() -> void:
 		return
 	dead = true
 	Game.enemies.erase(self)
+	Game.passives.on_enemy_died()
 	_grant_rewards()
 	Game.fx.death_burst(position + Vector3(0, 0.8 * model_scale, 0), hit_color, model_scale)
 	AudioManager.play("enemy_die")

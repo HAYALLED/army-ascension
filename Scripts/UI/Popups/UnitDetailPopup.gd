@@ -7,6 +7,8 @@ signal closed()
 const STAT_ROW := preload("res://Scene/UI/Components/StatRow.tscn")
 
 var type: int = SoldierDB.Type.RIFLEMAN
+## Burn / Bleed / Poison whose explanation is open (-1 = none).
+var _info_kind: int = -1
 
 @onready var _preview: UnitPreview3D = %Preview
 @onready var _name: Label = %NameLabel
@@ -19,7 +21,9 @@ var type: int = SoldierDB.Type.RIFLEMAN
 @onready var _close: Button = %CloseButton
 @onready var _desc: Label = %DescLabel
 @onready var _passive_box: PanelContainer = %PassivePanel
-@onready var _passive: Label = %PassiveLabel
+@onready var _passive: RichTextLabel = %PassiveLabel
+@onready var _info_box: PanelContainer = %StatusInfoPanel
+@onready var _info: Label = %StatusInfoLabel
 
 
 func setup(p_type: int) -> void:
@@ -32,6 +36,8 @@ func _ready() -> void:
 		if PlayerData.try_upgrade(type):
 			AudioManager.play("gate_good"))
 	PlayerData.wallet_changed.connect(_refresh)
+	_passive.meta_clicked.connect(_on_status_link)
+	_info_box.gui_input.connect(_on_info_input)
 	_preview.show_soldier(type)
 	_refresh()
 
@@ -53,8 +59,8 @@ func _refresh() -> void:
 	_level.text = "Lv %d" % lv if PlayerData.owns(type) else "LOCKED"
 	var ability := SoldierDB.ability_text(type)
 	_desc.text = str(d.get("desc", ""))
-	_passive_box.visible = ability != ""
-	_passive.text = "Passive: " + ability
+	_passive_box.visible = ability != "" or not SoldierDB.passives_of(type).is_empty()
+	_passive.text = SoldierDB.passive_bbcode(type)
 	var box := StyleBoxFlat.new()
 	box.bg_color = Color(0.05, 0.07, 0.12, 0.92)
 	box.border_color = rank.glow_color
@@ -65,6 +71,7 @@ func _refresh() -> void:
 	box.content_margin_top = 10
 	box.content_margin_bottom = 10
 	_passive_box.add_theme_stylebox_override("panel", box)
+	_close_info()
 	for c in _stats.get_children():
 		c.queue_free()
 	var now := SoldierDB.stats(type, lv)
@@ -88,6 +95,40 @@ func _refresh() -> void:
 	_shards.modulate = Color.WHITE if PlayerData.shards_of(type) >= shard_need else Color(1.0, 0.45, 0.4)
 	_upgrade.text = "UPGRADE" if PlayerData.owns(type) else "LOCKED"
 	_upgrade.disabled = not PlayerData.can_upgrade(type)
+
+
+## Tapping Burn / Bleed / Poison in a passive text opens a short explanation (tap it again to close). Info only, nothing else happens.
+func _on_status_link(meta: Variant) -> void:
+	var kind := StatusSet.kind_from_name(str(meta))
+	if kind < 0:
+		return
+	AudioManager.play("ui_click")
+	if _info_box.visible and _info_kind == kind:
+		_close_info()
+		return
+	_info_kind = kind
+	_info.text = StatusSet.info_text(kind)
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.05, 0.07, 0.12, 0.92)
+	box.border_color = StatusSet.COLORS[kind]
+	box.set_border_width_all(3)
+	box.set_corner_radius_all(14)
+	box.content_margin_left = 16
+	box.content_margin_right = 16
+	box.content_margin_top = 10
+	box.content_margin_bottom = 10
+	_info_box.add_theme_stylebox_override("panel", box)
+	_info_box.visible = true
+
+
+func _on_info_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		_close_info()
+
+
+func _close_info() -> void:
+	_info_kind = -1
+	_info_box.visible = false
 
 
 func _add_stat(icon_path: String, stat_name: String, value: float, next: float, same: bool, unit: String = "") -> void:

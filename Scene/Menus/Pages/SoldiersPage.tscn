@@ -3,6 +3,7 @@
 [ext_resource type="Theme" path="res://Resources/UI/ui_theme.tres" id="1_jwsjv"]
 [ext_resource type="Script" path="res://Scripts/UI/Pages/SoldiersPage.gd" id="2_rbvbh"]
 [ext_resource type="Texture2D" path="res://Assets/UI/panel_header.png" id="3_fvadw"]
+[ext_resource type="PackedScene" path="res://Scene/UI/Components/UnitFilterBar.tscn" id="4_filter"]
 
 [node name="SoldiersPage" type="Control" unique_id=1221677895]
 layout_mode = 3
@@ -41,6 +42,10 @@ theme_type_variation = &"LabelBig"
 text = "SOLDIERS"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="FilterBar" parent="Content" instance=ExtResource("4_filter")]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="Scroll" type="ScrollContainer" parent="Content" unique_id=1411467065]
 layout_mode = 2

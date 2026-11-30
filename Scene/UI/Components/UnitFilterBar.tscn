@@ -1,0 +1,125 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://Resources/UI/filter_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://Scripts/UI/Components/UnitFilterBar.gd" id="2_script"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Filter/icon_arrow_down.png" id="3_arrow"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Filter/icon_search.png" id="4_search"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Filter/icon_clear.png" id="5_clear"]
+
+[node name="UnitFilterBar" type="MarginContainer"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 96.0
+grow_horizontal = 2
+theme = ExtResource("1_theme")
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 4
+script = ExtResource("2_script")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ClassButton" type="Button" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 84)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"FilterDrop"
+text = "CLASS"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="ClassArrow" type="TextureRect" parent="Row/ClassButton"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -46.0
+offset_top = -17.0
+offset_right = -16.0
+offset_bottom = 13.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_arrow")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SearchBox" type="PanelContainer" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"FilterField"
+
+[node name="Inner" type="HBoxContainer" parent="Row/SearchBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SearchIcon" type="TextureRect" parent="Row/SearchBox/Inner"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("4_search")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SearchField" type="LineEdit" parent="Row/SearchBox/Inner"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"NameSearchEdit"
+placeholder_text = "Search name"
+max_length = 24
+context_menu_enabled = false
+caret_blink = true
+
+[node name="ClearButton" type="TextureButton" parent="Row/SearchBox/Inner"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(38, 38)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+texture_normal = ExtResource("5_clear")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="RankButton" type="Button" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 84)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"FilterDrop"
+text = "RANK"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="RankArrow" type="TextureRect" parent="Row/RankButton"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -46.0
+offset_top = -17.0
+offset_right = -16.0
+offset_bottom = 13.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_arrow")
+expand_mode = 1
+stretch_mode = 5

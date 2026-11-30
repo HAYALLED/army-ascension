@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://dav2u71av0ifp"]
+
+[ext_resource type="PackedScene" path="res://Scene/Units/Soldier.tscn" id="1_base"]
+[ext_resource type="PackedScene" uid="uid://c5ytbs75bc814" path="res://Assets/Units/daredevil_common.glb" id="2_model"]
+
+[node name="DaredevilCommon" unique_id=834695629 instance=ExtResource("1_base")]
+type = 40
+
+[node name="Model" parent="Body/ModelSlot" index="0" unique_id=1188663382 instance=ExtResource("2_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)

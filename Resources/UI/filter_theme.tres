@@ -1,0 +1,149 @@
+[gd_resource type="Theme" format=3 uid="uid://cpvlv3k6nv3ip"]
+
+[ext_resource type="Texture2D" uid="uid://nnwm4hjepy2k" path="res://Assets/UI/Filter/filter_drop.png" id="1_drop"]
+[ext_resource type="Texture2D" uid="uid://fg3141fcbfs0" path="res://Assets/UI/Filter/filter_drop_hover.png" id="2_hover"]
+[ext_resource type="Texture2D" uid="uid://bgafqetv3gaeo" path="res://Assets/UI/Filter/filter_drop_pressed.png" id="3_pressed"]
+[ext_resource type="Texture2D" uid="uid://bu1j1r4i5t2iu" path="res://Assets/UI/Filter/filter_drop_active.png" id="4_active"]
+[ext_resource type="Texture2D" uid="uid://ba7w10k42ntnx" path="res://Assets/UI/Filter/filter_field.png" id="5_field"]
+[ext_resource type="Texture2D" uid="uid://r8xthrri0edk" path="res://Assets/UI/Filter/filter_field_focus.png" id="6_focus"]
+
+[sub_resource type="StyleBoxTexture" id="Drop_normal"]
+content_margin_left = 20.0
+content_margin_top = 6.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+texture = ExtResource("1_drop")
+texture_margin_left = 40.0
+texture_margin_top = 34.0
+texture_margin_right = 40.0
+texture_margin_bottom = 34.0
+
+[sub_resource type="StyleBoxEmpty" id="Empty"]
+
+[sub_resource type="StyleBoxTexture" id="Drop_hover"]
+content_margin_left = 20.0
+content_margin_top = 6.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+texture = ExtResource("2_hover")
+texture_margin_left = 40.0
+texture_margin_top = 34.0
+texture_margin_right = 40.0
+texture_margin_bottom = 34.0
+
+[sub_resource type="StyleBoxTexture" id="Drop_pressed"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 6.0
+texture = ExtResource("3_pressed")
+texture_margin_left = 40.0
+texture_margin_top = 34.0
+texture_margin_right = 40.0
+texture_margin_bottom = 34.0
+
+[sub_resource type="StyleBoxTexture" id="Active_normal"]
+content_margin_left = 20.0
+content_margin_top = 6.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+texture = ExtResource("4_active")
+texture_margin_left = 40.0
+texture_margin_top = 34.0
+texture_margin_right = 40.0
+texture_margin_bottom = 34.0
+
+[sub_resource type="StyleBoxTexture" id="Active_hover"]
+content_margin_left = 20.0
+content_margin_top = 6.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+texture = ExtResource("4_active")
+texture_margin_left = 40.0
+texture_margin_top = 34.0
+texture_margin_right = 40.0
+texture_margin_bottom = 34.0
+modulate_color = Color(1.1, 1.1, 1.1, 1)
+
+[sub_resource type="StyleBoxTexture" id="Active_pressed"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 6.0
+texture = ExtResource("4_active")
+texture_margin_left = 40.0
+texture_margin_top = 34.0
+texture_margin_right = 40.0
+texture_margin_bottom = 34.0
+modulate_color = Color(0.85, 0.85, 0.85, 1)
+
+[sub_resource type="StyleBoxTexture" id="Field_normal"]
+content_margin_left = 18.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+texture = ExtResource("5_field")
+texture_margin_left = 40.0
+texture_margin_top = 34.0
+texture_margin_right = 40.0
+texture_margin_bottom = 34.0
+
+[sub_resource type="StyleBoxTexture" id="Field_focus"]
+content_margin_left = 18.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+texture = ExtResource("6_focus")
+texture_margin_left = 40.0
+texture_margin_top = 34.0
+texture_margin_right = 40.0
+texture_margin_bottom = 34.0
+
+[resource]
+FilterDrop/base_type = &"Button"
+FilterDrop/colors/font_color = Color(1, 1, 1, 1)
+FilterDrop/colors/font_hover_color = Color(1, 1, 1, 1)
+FilterDrop/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+FilterDrop/colors/font_outline_color = Color(0.106, 0.137, 0.251, 1)
+FilterDrop/colors/font_pressed_color = Color(1, 1, 1, 1)
+FilterDrop/constants/h_separation = 8
+FilterDrop/constants/icon_max_width = 36
+FilterDrop/constants/outline_size = 5
+FilterDrop/font_sizes/font_size = 22
+FilterDrop/styles/disabled = SubResource("Drop_normal")
+FilterDrop/styles/focus = SubResource("Empty")
+FilterDrop/styles/hover = SubResource("Drop_hover")
+FilterDrop/styles/hover_pressed = SubResource("Drop_pressed")
+FilterDrop/styles/normal = SubResource("Drop_normal")
+FilterDrop/styles/pressed = SubResource("Drop_pressed")
+FilterDropActive/base_type = &"Button"
+FilterDropActive/colors/font_color = Color(1, 1, 1, 1)
+FilterDropActive/colors/font_hover_color = Color(1, 1, 1, 1)
+FilterDropActive/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+FilterDropActive/colors/font_outline_color = Color(0.106, 0.137, 0.251, 1)
+FilterDropActive/colors/font_pressed_color = Color(1, 1, 1, 1)
+FilterDropActive/constants/h_separation = 8
+FilterDropActive/constants/icon_max_width = 36
+FilterDropActive/constants/outline_size = 5
+FilterDropActive/font_sizes/font_size = 22
+FilterDropActive/styles/disabled = SubResource("Active_normal")
+FilterDropActive/styles/focus = SubResource("Empty")
+FilterDropActive/styles/hover = SubResource("Active_hover")
+FilterDropActive/styles/hover_pressed = SubResource("Active_pressed")
+FilterDropActive/styles/normal = SubResource("Active_normal")
+FilterDropActive/styles/pressed = SubResource("Active_pressed")
+FilterField/base_type = &"PanelContainer"
+FilterField/styles/panel = SubResource("Field_normal")
+FilterFieldFocus/base_type = &"PanelContainer"
+FilterFieldFocus/styles/panel = SubResource("Field_focus")
+NameSearchEdit/base_type = &"LineEdit"
+NameSearchEdit/colors/caret_color = Color(1, 1, 1, 1)
+NameSearchEdit/colors/font_color = Color(1, 1, 1, 1)
+NameSearchEdit/colors/font_placeholder_color = Color(0.6, 0.67, 0.85, 1)
+NameSearchEdit/colors/font_selected_color = Color(0.106, 0.137, 0.251, 1)
+NameSearchEdit/colors/selection_color = Color(0.64, 0.75, 0.95, 1)
+NameSearchEdit/constants/minimum_character_width = 3
+NameSearchEdit/font_sizes/font_size = 24
+NameSearchEdit/styles/focus = SubResource("Empty")
+NameSearchEdit/styles/normal = SubResource("Empty")
+NameSearchEdit/styles/read_only = SubResource("Empty")

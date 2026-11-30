@@ -42,6 +42,8 @@ var _pierce := PackedInt32Array()
 var _aoe := PackedFloat32Array()
 var _rad := PackedFloat32Array()
 var _kind := PackedInt32Array()
+## Who fired each bullet (instance id, 0 = nobody). Resolved on impact so Soldier passives / reflect know the shooter.
+var _src := PackedInt64Array()
 var _ids: Array = []
 var _buf: Array = []
 var _mm: MultiMesh
@@ -56,6 +58,7 @@ func _ready() -> void:
 	_aoe.resize(capacity)
 	_rad.resize(capacity)
 	_kind.resize(capacity)
+	_src.resize(capacity)
 	_ids.resize(capacity)
 	_mm = MultiMesh.new()
 	_mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -71,7 +74,7 @@ func _ready() -> void:
 	add_child(inst)
 
 
-func fire(origin: Vector3, dir: Vector3, speed: float, damage: float, travel: float, pierce: int = 0, aoe: float = 0.0, kind: int = 0, radius: float = 0.18) -> void:
+func fire(origin: Vector3, dir: Vector3, speed: float, damage: float, travel: float, pierce: int = 0, aoe: float = 0.0, kind: int = 0, radius: float = 0.18, source: Object = null) -> void:
 	if _count >= capacity:
 		return
 	var i := _count
@@ -87,6 +90,7 @@ func fire(origin: Vector3, dir: Vector3, speed: float, damage: float, travel: fl
 	_aoe[i] = aoe
 	_rad[i] = radius
 	_kind[i] = kind
+	_src[i] = source.get_instance_id() if source != null else 0
 	if pierce > 0:
 		_ids[i] = []
 	else:
@@ -109,7 +113,7 @@ func _process(delta: float) -> void:
 			consumed = _hit_soldiers(i, p0, p1)
 		if not consumed and _life[i] <= 0.0:
 			if _aoe[i] > 0.0:
-				_explode(p1, _aoe[i], _dmg[i])
+				_explode(p1, _aoe[i], _dmg[i], _source_of(i))
 			consumed = true
 		if consumed:
 			_remove(i)
@@ -140,6 +144,7 @@ func _remove(i: int) -> void:
 		_aoe[i] = _aoe[last]
 		_rad[i] = _rad[last]
 		_kind[i] = _kind[last]
+		_src[i] = _src[last]
 		_ids[i] = _ids[last]
 	_ids[last] = null
 	_count -= 1
@@ -172,34 +177,42 @@ func _hit_enemies(i: int, p0: Vector3, p1: Vector3) -> bool:
 				break
 			ids.append(e.get_instance_id())
 			_pierce[i] -= 1
-			e.take_damage(_dmg[i], Vector3(e.position.x, p1.y, e.position.z))
+			e.take_damage(_dmg[i], Vector3(e.position.x, p1.y, e.position.z), _source_of(i))
 		return _pierce[i] < 0
 	if best == null:
 		return false
 	if _aoe[i] > 0.0:
-		_explode(p1, _aoe[i], _dmg[i])
+		_explode(p1, _aoe[i], _dmg[i], _source_of(i))
 	else:
-		best.take_damage(_dmg[i], Vector3(best.position.x, p1.y, best.position.z))
+		best.take_damage(_dmg[i], Vector3(best.position.x, p1.y, best.position.z), _source_of(i))
 	return true
 
 
 func _hit_soldiers(i: int, p0: Vector3, p1: Vector3) -> bool:
 	var rb := _rad[i]
 	for s in Game.soldiers:
+		if s.is_untargetable():
+			continue
 		var r := s.radius + rb
 		if _seg_dist_sq(p0, p1, s.position) <= r * r:
-			s.take_damage(_dmg[i])
+			s.take_damage(_dmg[i], _source_of(i))
 			Game.fx.hit(Vector3(s.position.x, p1.y, s.position.z), KIND_COLOR[_kind[i]])
 			return true
 	return false
 
 
 ## Area damage at `pos` (used by lobbed mortar shells, see LobShell).
-func blast(pos: Vector3, radius: float, dmg: float) -> void:
-	_explode(pos, radius, dmg)
+func blast(pos: Vector3, radius: float, dmg: float, source: Object = null) -> void:
+	_explode(pos, radius, dmg, source)
 
 
-func _explode(pos: Vector3, radius: float, dmg: float) -> void:
+## The soldier / enemy that fired bullet `i`, or null when unknown or gone.
+func _source_of(i: int) -> Object:
+	var id := _src[i]
+	return instance_from_id(id) if id != 0 else null
+
+
+func _explode(pos: Vector3, radius: float, dmg: float, source: Object = null) -> void:
 	Game.fx.explosion(pos, radius)
 	AudioManager.play("explosion")
 	if Game.camera_rig != null:
@@ -211,7 +224,7 @@ func _explode(pos: Vector3, radius: float, dmg: float) -> void:
 		var d2 := dx * dx + dz * dz
 		if d2 <= r * r:
 			var f := 1.0 - 0.4 * sqrt(d2) / r
-			e.take_damage(dmg * f, Vector3(e.position.x, 1.0, e.position.z))
+			e.take_damage(dmg * f, Vector3(e.position.x, 1.0, e.position.z), source)
 
 
 static func _seg_dist_sq(a: Vector3, b: Vector3, c: Vector3) -> float:

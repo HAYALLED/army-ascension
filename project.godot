@@ -8,18 +8,29 @@
 
 config_version=5
 
+[admob]
+
+general/android/app_id="ca-app-pub-6794417930793183~4047025284"
+general/ios/app_id="ca-app-pub-6794417930793183~4047025284"
+
 [application]
 
 config/name="Army Ascension"
 run/main_scene="res://Scene/Menus/MainMenu.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
-config/icon="res://icon.svg"
+config/icon="uid://6yn82sfgeka8"
 
 [autoload]
 
+RankDB="*res://Scripts/data/RankDB.gd"
+UnitClassDB="*res://Scripts/data/UnitClassDB.gd"
 Game="*res://Scripts/Autoload/Game.gd"
 AudioManager="*res://Scripts/Autoload/AudioManager.gd"
 PlayerData="*res://Scripts/Autoload/PlayerData.gd"
+MissionManager="*res://Scripts/Autoload/MissionManager.gd"
+SaveManager="*res://Scripts/Autoload/SaveManager.gd"
+AdService="*res://Scripts/Autoload/AdService.gd"
+PurchaseManager="*res://Scripts/Autoload/PurchaseManager.gd"
 
 [display]
 
@@ -31,6 +42,10 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/admob/plugin.cfg", "res://addons/GodotGooglePlayBilling/plugin.cfg")
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
@@ -39,5 +54,6 @@ window/handheld/orientation=1
 
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
 anti_aliasing/quality/msaa_3d=1

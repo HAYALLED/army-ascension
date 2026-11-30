@@ -134,6 +134,7 @@ theme = ExtResource("1_cdcyf")
 theme_type_variation = &"PanelDark"
 script = ExtResource("5_qprct")
 item_id = "gold_chest_ads"
+show_progress = true
 title = "GOLD CHEST"
 description = "Watch 5 videos to get a gold chest."
 price_text = "WATCH"

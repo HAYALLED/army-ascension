@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[node name="FilterOption" type="Button"]
+custom_minimum_size = Vector2(0, 84)
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"ButtonSecondary"
+theme_override_constants/icon_max_width = 44
+theme_override_font_sizes/font_size = 28
+text = "Option"
+clip_text = true
+text_overrun_behavior = 3
+expand_icon = true

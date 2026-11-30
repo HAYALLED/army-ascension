@@ -13,7 +13,7 @@ var _cast_t: float = 2.0
 
 
 func _think(delta: float) -> void:
-	_cast_t -= delta
+	_cast_t -= delta * atk_rate_mult()
 	_retarget_t -= delta
 	if _retarget_t <= 0.0 or not is_instance_valid(target) or target.dead:
 		_retarget_t = 0.25 + randf() * 0.15
